@@ -26,10 +26,11 @@ CFX_CODE = "mlr53a"
 SERVER_IP = "play.familyrp.es"
 DISCORD_URL = "https://discord.com/invite/usSBQNQrBT"
 X_URL = "https://x.com/FamilyRPES"
-VERSION = "v4.3.0"
+VERSION = "v4.3.1"
 
 FONDO_PATH = resource_path("fondo.png")
 LOGO_PATH = resource_path("logo.png")
+ICONO_PATH = resource_path("icono.ico")
 SOUND_BEFORE_PATH = resource_path("mixkit-software-interface-start-2574.wav")
 SOUND_RESTART_PATH = resource_path("mixkit-software-interface-back-2575.wav")
 CONFIG_PATH = Path(os.path.dirname(os.path.abspath(sys.argv[0]))) / "config.json"
@@ -241,6 +242,11 @@ class FamilyRPLauncher:
         self.root.geometry(f"{W}x{H}")
         self.root.overrideredirect(True)
         self.root.configure(bg="#0D0E12")
+        try:
+            if os.path.exists(ICONO_PATH):
+                self.root.iconbitmap(ICONO_PATH)
+        except Exception:
+            pass
 
         sw = self.root.winfo_screenwidth()
         sh = self.root.winfo_screenheight()
@@ -914,10 +920,15 @@ class FamilyRPLauncher:
         try:
             import pystray
             self.root.withdraw()
-            icono_img = Image.new("RGBA", (64, 64), (13, 14, 18, 255))
-            draw = ImageDraw.Draw(icono_img)
-            draw.rounded_rectangle((4, 4, 60, 60), 16, fill=(255, 138, 31, 255))
-            draw.text((32, 32), "RP", fill=(13, 14, 18, 255), anchor="mm")
+            if os.path.exists(LOGO_PATH):
+                im = Image.open(LOGO_PATH).convert("RGBA").resize((128, 128), Image.Resampling.LANCZOS)
+                mask = Image.new("L", (128, 128), 0)
+                ImageDraw.Draw(mask).ellipse((2, 2, 125, 125), fill=255)
+                icono_img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+                icono_img.paste(im, (0, 0), mask)
+                icono_img = icono_img.resize((64, 64), Image.Resampling.LANCZOS)
+            else:
+                icono_img = Image.new("RGBA", (64, 64), (13, 14, 18, 255))
 
             def restaurar_desde_bandeja(icon, item=None):
                 icon.stop()
